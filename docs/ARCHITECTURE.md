@@ -81,8 +81,8 @@ LetCheck is a full-stack TypeScript web application designed around a **defense-
 5. **Gemini Structured Interpretation (`geminiAnalyzer.ts`)**:
    - Uses `@google/genai` strictly server-side when `GEMINI_API_KEY` is configured.
    - Passes `<backend_context>` alongside `<untrusted_user_submission>` so Gemini explains verified facts without inventing external lookups.
-   - Validates JSON responses against `GeminiAnalysisSchema` / `GeminiAdviceOnlySchema` via Zod.
-   - Enforces a `18_000ms` total budget (`55%` primary `gemini-4-hydrogen` with `ThinkingLevel.LOW`, sequential non-concurrent fallback to `gemini-3.1-flash-lite` with `ThinkingLevel.MINIMAL` on transient errors after clean cancellation).
+   - Validates JSON responses against `GeminiAnalysisSchema` / `GeminiAdviceOnlySchema` via Zod (normalizing whitespace and safely clamping oversized string lists so valid verbose outputs are preserved).
+   - Enforces an `18_000ms` total budget (`55%` / `~9.9s` primary `gemini-4-hydrogen` with `ThinkingLevel.LOW`, `500ms` SDK timeout margin, and sequential non-concurrent fallback to `gemini-3.1-flash-lite` with `ThinkingLevel.MINIMAL` retaining `~8.1s` on transient errors or timeouts after clean cancellation).
    - Sanitizes API keys from error messages (`sanitizeErrorText`).
 6. **Deterministic Risk Verdict (`riskEngine.ts`)**:
    - Assigns `MALICIOUS` (`CRITICAL`) when any threat-intel provider returns `threat_found`.

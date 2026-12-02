@@ -8,7 +8,7 @@ LetCheck is an AI-assisted online safety checking and practical advice platform 
 
 - **Live Application URL**: `[LIVE_APP_URL_PLACEHOLDER]` *(NEEDS MANUAL VERIFICATION after deployment)*
 - **Demonstration Video (YouTube, < 3 min)**: `[YOUTUBE_DEMO_VIDEO_URL_PLACEHOLDER]` *(NEEDS MANUAL VERIFICATION)*
-- **Public GitHub Repository**: `[GITHUB_REPOSITORY_URL_PLACEHOLDER]` *(NEEDS MANUAL VERIFICATION)*
+- **Public GitHub Repository**: `https://github.com/Duba92/letheck` *(branch `main`; push final workspace edits before submission)*
 
 ---
 
@@ -169,7 +169,7 @@ npm run dev
 
 ### Testing & Verification
 ```bash
-npm test          # Runs all 42 automated tests in tests/letcheck.test.ts
+npm test          # Runs all 43 automated tests in tests/letcheck.test.ts
 npm run lint      # Runs TypeScript type checking (tsc --noEmit)
 npm run build     # Builds the frontend production bundle to dist/
 ```

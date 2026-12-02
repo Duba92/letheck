@@ -52,10 +52,10 @@
 **On Screen**:
 1. Briefly show the repository structure in your editor or terminal:
    - Highlight `.kiro/steering/` (`product.md`, `security.md`, `ai-rules.md`), `.kiro/specs/letcheck-core/` (`requirements.md`, `design.md`, `tasks.md`), and `.kiro/hooks/`.
-2. Show terminal running `npm test` (42/42 passing tests) and `npm run lint`.
+2. Show terminal running `npm test` (43/43 passing tests) and `npm run lint`.
 
 **Narration**:
-> "Under the hood, LetCheck is a Frankenstein architecture combining four distinct layers: deterministic URL and scam-pattern rules, live threat intelligence and DNS lookups, server-side Google Gemini interpretation with bounded timeouts and fallback models, and a deterministic risk engine that never lets AI invent evidence or hide feed outages. We organized the project around `.kiro/steering` security and AI guardrails, `.kiro/specs/letcheck-core` requirements and design docs, and Kiro IDE verification hooks, backed by 42 automated unit, security, and fallback tests."
+> "Under the hood, LetCheck is a Frankenstein architecture combining four distinct layers: deterministic URL and scam-pattern rules, live threat intelligence and DNS lookups, server-side Google Gemini interpretation with bounded timeouts and fallback models, and a deterministic risk engine that never lets AI invent evidence or hide feed outages. We organized the project around `.kiro/steering` security and AI guardrails, `.kiro/specs/letcheck-core` requirements and design docs, and Kiro IDE verification hooks, backed by 43 automated unit, security, and fallback tests."
 
 ---
 

@@ -4,8 +4,9 @@
 
 If you discover a security vulnerability in LetCheck (such as an XSS issue, SSRF bypass, secret exposure, or API validation flaw), please report it privately rather than opening a public GitHub issue with exploit details.
 
-- **Security Contact Email**: `[SECURITY_CONTACT_EMAIL_PLACEHOLDER]`
-- **GitHub Security Advisories**: `[GITHUB_SECURITY_ADVISORIES_URL_PLACEHOLDER]`
+- **Repository**: `https://github.com/Duba92/letheck`
+- **Security Contact Email**: `[SECURITY_CONTACT_EMAIL_PLACEHOLDER]` *(Owner must configure a monitored private contact address before public submission)*
+- **GitHub Security Advisories**: `[GITHUB_SECURITY_ADVISORIES_URL_PLACEHOLDER]` *(GitHub Private Vulnerability Reporting was not verified as enabled on `https://github.com/Duba92/letheck/security`; enable Private Vulnerability Reporting in repository settings before submission and never post exploit details in public issues)*
 
 When reporting an issue, please include:
 1. A clear description of the issue and affected file or endpoint.

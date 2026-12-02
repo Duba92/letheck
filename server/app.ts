@@ -276,6 +276,7 @@ export function createApp(options?: CreateAppOptions) {
 
       res.json({
         ai_enhanced: aiAdvice.available,
+        ...(aiAdvice.available ? {} : { ai_note: aiAdvice.errorReason }),
         ...advice,
       });
     } catch {

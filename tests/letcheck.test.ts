@@ -2910,5 +2910,91 @@ test('42. Both Gemini functions support English and Afaan Oromoo consistently an
   assert.equal(deterministicAmbiguousOm.metadata.analysis_mode, 'limited_local');
 });
 
+test('43. Gemini normalizes/clamps verbose valid arrays, treats non-caller SDK AbortError as retryable timeout, and avoids false HTTP 400 matching', async () => {
+  const verboseAdviceClient = {
+    models: {
+      generateContent: async () => ({
+        text: JSON.stringify({
+          recommended_actions: ['  Step 1  ', '', 'Step 2', 'Step 3', 'Step 4', 'Step 5', 'Step 6'],
+          actions_if_already_affected: ['A1', 'A2', 'A3', 'A4', 'A5'],
+          do_not_do: ['D1', 'D2', 'D3', 'D4', 'D5'],
+          do_this: ['T1', 'T2', 'T3', 'T4', 'T5'],
+          how_to_verify: ['V1', 'V2', 'V3', 'V4', 'V5'],
+          if_clicked_link: ['C1', 'C2', 'C3', 'C4'],
+          if_paid_money: ['P1', 'P2', 'P3', 'P4', 'P5'],
+          if_shared_credentials: ['S1', 'S2', 'S3', 'S4'],
+        }),
+      }),
+    },
+  };
+
+  const verboseRes = await generateTailoredAdviceWithGemini(
+    {
+      status: 'SUSPICIOUS',
+      inputType: 'payment_request',
+      indicators: ['Upfront payment request'],
+      language: 'en',
+      affectedScenario: 'paid_money',
+    },
+    { client: verboseAdviceClient as never, logger: () => undefined }
+  );
+  assert.equal(verboseRes.available, true);
+  assert.deepEqual(verboseRes.data?.recommended_actions, ['Step 1', 'Step 2', 'Step 3', 'Step 4', 'Step 5']);
+  assert.deepEqual(verboseRes.data?.if_paid_money, ['P1', 'P2', 'P3']);
+
+  // Non-caller internal SDK AbortError (e.g. SDK httpOptions timer racing ahead) must fall back rather than dying as aborted
+  const sdkAbortModels: string[] = [];
+  const sdkAbortClient = {
+    models: {
+      generateContent: async (req: { model: string }) => {
+        sdkAbortModels.push(req.model);
+        if (req.model === PRIMARY_GEMINI_MODEL.model) {
+          const err = new Error('The operation was aborted due to SDK deadline');
+          err.name = 'AbortError';
+          throw err;
+        }
+        return { text: JSON.stringify(validGeminiInterpretationPayload) };
+      },
+    },
+  };
+
+  const fallbackRes = await interpretSubmissionWithGemini(
+    {
+      mode: 'text',
+      subType: 'sms',
+      language: 'en',
+      sanitizedInput: 'Please confirm delivery tomorrow.',
+      urlAnalyses: [],
+      threatIntelResults: [],
+      deterministicSignals: [],
+    },
+    { timeoutMs: 1_500, client: sdkAbortClient as never, logger: () => undefined }
+  );
+  assert.equal(fallbackRes.available, true);
+  assert.equal(fallbackRes.usedFallback, true);
+  assert.deepEqual(sdkAbortModels, ['gemini-4-hydrogen', 'gemini-3.1-flash-lite']);
+
+  // Stray number 400 inside non-HTTP message text must not misclassify as invalid_request 400
+  const strayNumberClient = {
+    models: {
+      generateContent: async () => {
+        throw new Error('Generation stopped after 400 words unexpectedly');
+      },
+    },
+  };
+  const strayRes = await generateTailoredAdviceWithGemini(
+    {
+      status: 'UNKNOWN',
+      inputType: 'sms',
+      indicators: [],
+      language: 'en',
+    },
+    { client: strayNumberClient as never, logger: () => undefined }
+  );
+  assert.equal(strayRes.available, false);
+  assert.equal(strayRes.errorCategory, 'unknown');
+});
+
+
 
 

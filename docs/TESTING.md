@@ -20,7 +20,7 @@ Run the full automated suite in [`tests/letcheck.test.ts`](../tests/letcheck.tes
 npm test
 ```
 
-This executes `tsx --test tests/*.test.ts` using Node's built-in test runner (`node:test`) and `node:assert/strict`. All **42 automated tests** run locally using deterministic engines, local HTTP test servers, and explicit mocked/stubbed external providers (no live internet or API keys required).
+This executes `tsx --test tests/*.test.ts` using Node's built-in test runner (`node:test`) and `node:assert/strict`. All **43 automated tests** run locally using deterministic engines, local HTTP test servers, and explicit mocked/stubbed external providers (no live internet or API keys required).
 
 ### Coverage Breakdown in `tests/letcheck.test.ts`
 
@@ -35,10 +35,10 @@ This executes `tsx --test tests/*.test.ts` using Node's built-in test runner (`n
 3. **Threat Intelligence & DNS Handling (Tests 14–16, 24)**:
    - OpenPhish, PhishStats, URLhaus (`401/403` Auth-Key handling and dual URL/host lookups), and Google DNS (`NXDOMAIN`, `NOERROR` empty answers, `SERVFAIL`, private-IP rebinding `DNS_PRIVATE_IP_RESOLUTION`).
    - Ensures DNS resolution never masks threat-feed outages as `NO KNOWN THREAT`.
-4. **Gemini Integration, Fallback & Missing Key Handling (Tests 23, 37–42)**:
+4. **Gemini Integration, Fallback & Missing Key Handling (Tests 23, 37–43)**:
    - Primary `gemini-4-hydrogen` (`ThinkingLevel.LOW`) success path, `AbortSignal`, SDK timeout config, and structured JSON diagnostics.
-   - Controlled fallback to `gemini-3.1-flash-lite` (`ThinkingLevel.MINIMAL`) on primary timeout, ensuring the prior request is aborted/settled cleanly and never executed concurrently.
-   - Retry with jittered backoff on transient `503`/`502`/`429`/network errors; zero retries on permanent `401`/`403`/`404`/`400` or malformed JSON errors.
+   - Controlled fallback to `gemini-3.1-flash-lite` (`ThinkingLevel.MINIMAL`) on primary timeout or internal SDK `AbortError`, ensuring the prior request is aborted/settled cleanly and never executed concurrently.
+   - Retry with jittered backoff on transient `503`/`502`/`429`/network errors; zero retries on permanent `401`/`403`/`404`/`400` or malformed JSON errors, with strict HTTP status parsing and safe list clamping on verbose valid JSON outputs.
    - Missing `GEMINI_API_KEY` or placeholder key handling and deterministic fallback for both English (`en`) and Afaan Oromoo (`om`).
 5. **Security, Rate Limiting & Deployment Config (Tests 17–18, 26, 28–30, 32, 34–36)**:
    - Restrictive CSP (`script-src 'self'`, `script-src-attr 'none'`, `object-src 'none'`), security headers, origin-only CORS validation, control-character sanitization, and `32kb` body cap.

@@ -4,7 +4,7 @@
 
 This document explains how Kiro artifacts and spec-driven engineering practices are structured in LetCheck, while strictly distinguishing verified repository artifacts from Kiro features that were **not** used or cannot be verified from this environment.
 
-LetCheck's core codebase was imported from GitHub (`Duba92/letch`). During Kiroween 2026 submission preparation, the mandatory root `.kiro/` directory was inspected (initially absent from the imported workspace) and organized into structured steering documents, a core feature specification, and verifiable Kiro IDE hook definitions reflecting the actual implemented architecture.
+LetCheck's core codebase originated in `Duba92/letch` and was published to the authoritative submission repository `https://github.com/Duba92/letheck`. During Kiroween 2026 submission preparation, the mandatory root `.kiro/` directory was created and preserved in `Duba92/letheck` with structured steering documents, a core feature specification, and standalone `version: "v1"` Kiro IDE hook definitions reflecting the actual implemented architecture.
 
 ---
 

@@ -10,16 +10,31 @@ import type {
 } from '../../src/types/letcheck.ts';
 import type { DeterministicSignal } from './contentSignals.ts';
 
+const clampedStringArray = (maxItems: number) =>
+  z
+    .array(z.string())
+    .nullish()
+    .transform((items) =>
+      (items ?? [])
+        .map((item) => item.trim())
+        .filter((item) => item.length > 0)
+        .slice(0, maxItems)
+    );
+
 const GeminiAnalysisSchema = z.object({
-  summary: z.string().min(5).max(1600),
-  suspicious_indicators: z.array(z.string()).max(10),
-  unverified_claims: z.array(z.string()).max(8),
-  do_not_do: z.array(z.string()).max(6),
-  do_this: z.array(z.string()).max(6),
-  how_to_verify: z.array(z.string()).max(6),
-  if_clicked_link: z.array(z.string()).max(5),
-  if_paid_money: z.array(z.string()).max(5),
-  if_shared_credentials: z.array(z.string()).max(5),
+  summary: z
+    .string()
+    .transform((value) => value.trim())
+    .pipe(z.string().min(5))
+    .transform((value) => value.slice(0, 1600)),
+  suspicious_indicators: clampedStringArray(10),
+  unverified_claims: clampedStringArray(8),
+  do_not_do: clampedStringArray(6),
+  do_this: clampedStringArray(6),
+  how_to_verify: clampedStringArray(6),
+  if_clicked_link: clampedStringArray(5),
+  if_paid_money: clampedStringArray(5),
+  if_shared_credentials: clampedStringArray(5),
 });
 
 export type GeminiStructuredOutput = z.infer<typeof GeminiAnalysisSchema>;
@@ -73,14 +88,14 @@ export interface GeminiAdviceResult {
 }
 
 const GeminiAdviceOnlySchema = z.object({
-  recommended_actions: z.array(z.string()).max(5),
-  actions_if_already_affected: z.array(z.string()).max(4),
-  do_not_do: z.array(z.string()).max(4),
-  do_this: z.array(z.string()).max(4),
-  how_to_verify: z.array(z.string()).max(4),
-  if_clicked_link: z.array(z.string()).max(3),
-  if_paid_money: z.array(z.string()).max(3),
-  if_shared_credentials: z.array(z.string()).max(3),
+  recommended_actions: clampedStringArray(5),
+  actions_if_already_affected: clampedStringArray(4),
+  do_not_do: clampedStringArray(4),
+  do_this: clampedStringArray(4),
+  how_to_verify: clampedStringArray(4),
+  if_clicked_link: clampedStringArray(3),
+  if_paid_money: clampedStringArray(3),
+  if_shared_credentials: clampedStringArray(3),
 });
 
 // Managed total deadline (~18s) fits safely within Vercel Hobby maxDuration: 30
@@ -128,7 +143,7 @@ function createClient(timeoutMs: number): GoogleGenAI | null {
   return new GoogleGenAI({
     apiKey,
     httpOptions: {
-      timeout: timeoutMs,
+      timeout: timeoutMs + 500,
       // Disable SDK's internal 5-attempt retry loop so LetCheck strictly enforces
       // its bounded total deadline, jittered backoff, and controlled fallback.
       retryOptions: { attempts: 1 },
@@ -154,7 +169,10 @@ function extractHttpStatus(err: unknown): number | undefined {
     return candidate;
   }
   const msg = err instanceof Error ? err.message : '';
-  const statusMatch = msg.match(/\b(400|401|403|404|408|429|500|502|503|504)\b/);
+  const statusMatch =
+    msg.match(
+      /(?:http(?:\s+status)?|status(?:\s+code)?|code|error)\s*[:=#(\s]*(400|401|403|404|408|429|500|502|503|504)\b/i
+    ) ?? msg.match(/^\[(400|401|403|404|408|429|500|502|503|504)\b/);
   return statusMatch ? Number(statusMatch[1]) : undefined;
 }
 
@@ -196,6 +214,8 @@ function classifyGeminiError(
     httpStatus === 504 ||
     lowerMsg.includes('timed out') ||
     lowerMsg.includes('timeout') ||
+    lowerMsg.includes('deadline_exceeded') ||
+    lowerMsg.includes('deadline exceeded') ||
     errCode === 'ETIMEDOUT' ||
     errCode === 'UND_ERR_HEADERS_TIMEOUT' ||
     errCode === 'UND_ERR_BODY_TIMEOUT'
@@ -313,11 +333,11 @@ function classifyGeminiError(
 
   if (errName === 'AbortError' || lowerMsg.includes('aborted')) {
     return {
-      category: 'aborted',
+      category: 'timeout',
       httpStatus,
-      retryable: false,
-      timedOut: false,
-      reason: 'AI analysis request was cancelled.',
+      retryable: true,
+      timedOut: true,
+      reason: 'AI analysis request timed out.',
     };
   }
 
@@ -554,23 +574,30 @@ async function executeResilientGeminiJsonCall<TSchema extends z.ZodTypeAny>(para
     }
 
     // Primary gets up to ~55% of the total deadline (~9.9s of 18s) so fallback
-    // retains sufficient budget (~8.1s) if the primary stalls.
+    // retains sufficient headroom (~8.1s) if the primary stalls.
     const attemptTimeoutMs =
       i === 0
         ? Math.max(1, Math.min(remainingMs, Math.round(totalTimeoutMs * 0.55)))
         : Math.max(1, remainingMs);
 
+    // Offset the SDK HTTP timeout slightly past our AbortController timer (bounded by
+    // totalTimeoutMs) so attemptTimedOut is always recorded cleanly before SDK abort.
+    const sdkHttpTimeoutMs =
+      totalTimeoutMs >= 1_000
+        ? Math.min(totalTimeoutMs, attemptTimeoutMs + 500)
+        : attemptTimeoutMs;
+
     const attemptStart = Date.now();
     const execution = await invokeWithManagedCancellation({
       attemptTimeoutMs,
       callerSignal: params.options.signal,
-      run: (attemptSignal, effectiveTimeoutMs) =>
+      run: (attemptSignal) =>
         ai.models.generateContent(
           params.buildRequest(
             planStep.model,
             planStep.thinkingLevel,
             attemptSignal,
-            effectiveTimeoutMs
+            sdkHttpTimeoutMs
           )
         ),
     });
@@ -606,9 +633,23 @@ async function executeResilientGeminiJsonCall<TSchema extends z.ZodTypeAny>(para
         .trim();
 
       let decodedJson: unknown;
+      let jsonValid = false;
       try {
         decodedJson = JSON.parse(cleanedJson);
+        jsonValid = true;
       } catch {
+        const firstBrace = cleanedJson.indexOf('{');
+        const lastBrace = cleanedJson.lastIndexOf('}');
+        if (firstBrace >= 0 && lastBrace > firstBrace) {
+          try {
+            decodedJson = JSON.parse(cleanedJson.slice(firstBrace, lastBrace + 1));
+            jsonValid = true;
+          } catch {
+            jsonValid = false;
+          }
+        }
+      }
+      if (!jsonValid) {
         log({
           event: 'gemini_analysis',
           operation: params.operation,
@@ -830,9 +871,11 @@ Return a JSON object explaining:
 - do_not_do: specific things the user must NOT do in this situation.
 - do_this: specific things the user SHOULD do right now (when phishing or a scam is suspected, ALWAYS advise saving screenshots, sender addresses/numbers, links, and transaction IDs BEFORE blocking or deleting—never advise deleting without saving evidence first).
 - how_to_verify: concrete steps to independently verify this sender, employer, or offer.
-- if_clicked_link: exact steps tailored to this submission (${params.subType}) if they already opened a link or contacted the sender.
-- if_paid_money: exact steps tailored to the payment method or offer type in this submission if they already sent money.
-- if_shared_credentials: exact steps tailored to the credentials or personal info requested in this submission if they already disclosed them.`;
+- if_clicked_link: exact steps tailored to this submission (${params.subType}) if they already opened a link or contacted the sender (at most 4 concise items).
+- if_paid_money: exact steps tailored to the payment method or offer type in this submission if they already sent money (at most 4 concise items).
+- if_shared_credentials: exact steps tailored to the credentials or personal info requested in this submission if they already disclosed them (at most 4 concise items).
+
+Keep every array concise (at most 3-5 short, plain-language items).`;
 
   return executeResilientGeminiJsonCall({
     operation: 'interpretSubmission',
@@ -909,9 +952,9 @@ export async function generateTailoredAdviceWithGemini(
   const languageName =
     params.language === 'om' ? 'Afaan Oromo (Oromo language)' : 'English';
 
-  const systemInstruction = `You are a practical consumer safety advisor. Write plain, concrete, step-by-step instructions in ${languageName} tailored specifically to the risk classification (${params.status}), category (${params.inputType}), and affected status (${params.affectedScenario ?? 'none'}). Recommend preserving screenshots, messages, email addresses, and transaction IDs before deleting suspicious content. Only include password-reset instructions when credentials may be exposed or affectedScenario is shared_credentials, and payment-recovery instructions when money may be involved or affectedScenario is paid_money. Never invent verification results.`;
+  const systemInstruction = `You are a practical consumer safety advisor. Write plain, concrete, step-by-step instructions in ${languageName} tailored specifically to the risk classification (${params.status}), category (${params.inputType}), and affected status (${params.affectedScenario ?? 'none'}). Recommend preserving screenshots, messages, email addresses, and transaction IDs before deleting suspicious content. Only include password-reset instructions when credentials may be exposed or affectedScenario is shared_credentials, and payment-recovery instructions when money may be involved or affectedScenario is paid_money. Always return a valid JSON object containing all required keys (use [] for any scenario array that does not apply). Never invent verification results.`;
 
-  const contents = `Generate practical, non-generic cybersecurity safety advice in ${languageName} for a user facing this situation:
+  const contents = `Generate practical, non-generic cybersecurity safety advice in ${languageName} for a user facing this situation (keep every list concise, at most 3 short, plain-language items per field):
 Risk classification: ${params.status}
 Category: ${params.inputType}
 Affected status: ${params.affectedScenario ?? 'none'}

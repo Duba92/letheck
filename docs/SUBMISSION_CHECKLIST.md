@@ -7,18 +7,19 @@
 | 1 | Working software application built using Kiro | **NEEDS MANUAL VERIFICATION** | App runs on Node 22 / Vite / Express. `.kiro/` artifacts are present; owner must confirm Kiro IDE usage during submission period. |
 | 2 | Fits one of the four official categories | **READY (FRANKENSTEIN)** | Combines deterministic rules, threat-intel/DNS APIs, Google Gemini AI, and bilingual React UI. |
 | 3 | Functions consistently on intended platform | **PASS (LOCAL)** / **NEEDS MANUAL VERIFICATION (DEPLOYED)** | Verified locally on port `3000`; live deployed URL must be verified with `npm run verify:prod`. |
-| 4 | Newly created during Oct 30 – Dec 4, 2026 | **NEEDS MANUAL VERIFICATION** | Workspace lacked `.git` history; owner must confirm creation/commit dates on GitHub. |
-| 5 | Pre-existing code/work disclosed | **READY (PARTIAL)** | Disclosed in `docs/PRE_EXISTING_WORK_DISCLOSURE.md`; owner must confirm pre-Oct 30 components if any. |
+| 4 | Newly created during Oct 30 – Dec 4, 2026 | **NEEDS MANUAL VERIFICATION** | GitHub shows `Duba92/letheck` created `2026-12-02` and `Duba92/letch` created `2026-12-01` (both inside Oct 30–Dec 4, 2026); local sandbox lacks `.git`, so original authorship dates require owner confirmation. |
+| 5 | Pre-existing code/work disclosed | **READY (NEEDS OWNER VERIFICATION)** | Migration from `Duba92/letch` to `Duba92/letheck` is documented in `docs/PRE_EXISTING_WORK_DISCLOSURE.md`; owner must confirm if any prior pre-Oct 30 work exists. |
 | 6 | Third-party integrations comply with licenses/terms | **READY** | Documented in Section 2 below; owner must comply with Google Gemini, URLhaus, and feed terms on deployed host. |
 | 7 | Functional application URL provided | **NEEDS MANUAL ACTION** | Placeholder `[LIVE_APP_URL_PLACEHOLDER]` in `README.md` and `docs/DEVPOST_SUBMISSION.md`. |
-| 8 | Public GitHub repository provided | **NEEDS MANUAL ACTION** | Owner must publish repository publicly and add URL to Devpost. |
-| 9 | Public repo contains open-source `LICENSE` file | **PASS (NEEDS OWNER CONFIRMATION)** | MIT `LICENSE` (`Copyright (c) 2026 dubadida90@gmail.com`) is present at root. |
+| 8 | Public GitHub repository provided | **READY (SYNC PENDING)** | Public repository `https://github.com/Duba92/letheck` (`main`) is live; push final local corrections before final Devpost submission. |
+| 9 | Public repo contains open-source `LICENSE` file | **PASS (NEEDS OWNER CONFIRMATION)** | Root MIT `LICENSE` reads `Copyright (c) 2026 dubadida90@gmail.com`, while project metadata lists `dubadida88@gmail.com`; owner must confirm which email should appear on `LICENSE`. |
 | 10 | Root-level `.kiro/` directory present | **PASS** | `.kiro/steering/`, `.kiro/specs/letcheck-core/`, `.kiro/hooks/` present at root. |
 | 11 | `.kiro/` NOT excluded by `.gitignore` | **PASS** | `.gitignore` explicitly includes `!.kiro/` and `!.kiro/**`. |
 | 12 | All submission materials in English | **PASS** | `README.md`, `SECURITY.md`, `docs/*`, `.kiro/*` are written in English (app itself supports both EN and OM). |
 | 13 | Public YouTube demo video under 3 minutes | **NEEDS MANUAL ACTION** | Script ready in `docs/DEMO_SCRIPT.md` (~2m 40s); video must be recorded and uploaded publicly. |
 | 14 | Factual explanation of how Kiro was used | **PASS** | Documented transparently in `docs/KIRO_USAGE.md` without fabricated logs. |
 | 15 | Free access for judging through judging period | **NEEDS MANUAL ACTION** | Ensure deployed URL requires no login/paywall and has sufficient Gemini quota. |
+| 16 | Private security reporting (`SECURITY.md`) | **NEEDS MANUAL ACTION** | Replace `[SECURITY_CONTACT_EMAIL_PLACEHOLDER]` and enable GitHub Private Vulnerability Reporting on `https://github.com/Duba92/letheck/security` (currently not verified enabled). |
 
 ---
 
@@ -89,7 +90,7 @@
 
 ## 4. Final Verification Status
 
-- Automated local test suite (`npm test`): **42 / 42 PASS**
+- Automated local test suite (`npm test`): **43 / 43 PASS**
 - TypeScript check (`npm run lint`): **PASS**
 - Production Vite build (`npm run build`): **PASS**
 - Local dev server (`0.0.0.0:3000`): **PASS**

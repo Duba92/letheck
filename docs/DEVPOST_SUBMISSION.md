@@ -5,7 +5,7 @@
 - **Recommended Category**: **FRANKENSTEIN** *(Positioning recommendation only; eligibility and judging outcomes are determined solely by hackathon organizers and judges.)*
 - **Short Tagline**: Check suspicious links, online jobs, messages, and payment requests using deterministic rules, live threat intel, and Gemini AI before you trust them.
 - **Live Application URL**: `[LIVE_APP_URL_PLACEHOLDER]` *(NEEDS MANUAL VERIFICATION)*
-- **Public GitHub Repository**: `[GITHUB_REPOSITORY_URL_PLACEHOLDER]` *(NEEDS MANUAL VERIFICATION)*
+- **Public GitHub Repository**: `https://github.com/Duba92/letheck` *(branch `main`; push final workspace updates before submission)*
 - **Demonstration Video (YouTube, < 3 min)**: `[YOUTUBE_DEMO_VIDEO_URL_PLACEHOLDER]` *(NEEDS MANUAL VERIFICATION)*
 - **License**: MIT License (`LICENSE`)
 
@@ -74,7 +74,7 @@ LetCheck fits the **Frankenstein** category because it fuses disparate, normally
 ## 7. Implementation & Kiro Workflow
 
 - Structured with `.kiro/steering/` rules (product, technical architecture, code conventions, security, AI rules), `.kiro/specs/letcheck-core/` (`requirements.md`, `design.md`, `tasks.md`), and `.kiro/hooks/` verification hooks.
-- Verified with `42` automated unit, security, fallback, rate-limit, and benchmark tests (`tests/letcheck.test.ts`), TypeScript type checking (`npm run lint`), and Vite production bundling (`npm run build`).
+- Verified with `43` automated unit, security, fallback, rate-limit, and benchmark tests (`tests/letcheck.test.ts`), TypeScript type checking (`npm run lint`), and Vite production bundling (`npm run build`).
 
 ---
 
