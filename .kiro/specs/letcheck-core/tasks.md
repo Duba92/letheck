@@ -16,10 +16,8 @@
 - [x] **Task 7: Bilingual Responsive Frontend** (`src/App.tsx`, `src/components/*`, `src/i18n/translations.ts`)
   - Implemented `CheckerForm`, `ResultsView`, `BeKnowPage`, `Header`, and full English + Afaan Oromoo UI parity.
 - [x] **Task 8: Automated Test Suite** (`tests/letcheck.test.ts`)
-  - Covered 43 unit, security, benchmark, fallback, rate-limit, and Gemini resilience tests (`npm test`).
+  - Covered 44 unit, security, benchmark, fallback, rate-limit, and Gemini resilience tests (`npm test`).
 
-## Submission & Manual Verification Tasks (Pending Owner Action)
+## Operational & Deployment Readiness
 - [ ] **Task 9**: Configure production environment secrets (`GEMINI_API_KEY`, optional `URLHAUS_AUTH_KEY`, `GOOGLE_SAFE_BROWSING_API_KEY`, `UPSTASH_REDIS_REST_*`) on the hosting platform.
-- [ ] **Task 10**: Run `npm run verify:prod <DEPLOYED_URL>` against the live deployed URL.
-- [ ] **Task 11**: Record and publish the <3-minute public YouTube demonstration video and fill placeholder URLs in `README.md` and Devpost.
-- [ ] **Task 12**: Confirm open-source `LICENSE` ownership, pre-existing work disclosure details, and bonus prize eligibility before final Devpost submission.
+- [ ] **Task 10**: Run `npm run verify:prod -- <DEPLOYED_URL>` against the live deployed URL after deployment.

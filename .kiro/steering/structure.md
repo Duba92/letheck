@@ -6,7 +6,7 @@
 - `api/`: Vercel serverless entrypoint (`index.ts`)
 - `tests/`: Automated unit, integration, security, and benchmark suite (`letcheck.test.ts`)
 - `scripts/`: Live deployment verification (`verify-production.ts`)
-- `docs/`: Architecture, testing, Kiro usage, disclosure, and submission documentation
+- `docs/`: Architecture documentation (`ARCHITECTURE.md`), testing guide (`TESTING.md`), and UI screenshots (`screenshots/`)
 
 ## Coding Standards
 - **TypeScript**: Use strict TypeScript with explicit shared types in `src/types/letcheck.ts`. Avoid `any` where typed interfaces or Zod schemas apply.

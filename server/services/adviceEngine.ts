@@ -4,10 +4,7 @@ import type {
   PracticalAdviceSections,
   RiskClassification,
 } from '../../src/types/letcheck.ts';
-
-function t(lang: Language, en: string, om: string): string {
-  return lang === 'om' ? om : en;
-}
+import { t } from './i18n.ts';
 
 export interface AdviceSynthesisInput {
   status: RiskClassification;

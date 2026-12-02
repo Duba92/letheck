@@ -2,221 +2,194 @@
 
 **Check Before You Trust.**
 
-LetCheck is an AI-assisted online safety checking and practical advice platform that helps everyday users evaluate suspicious links, messages, online jobs, freelance offers, earning opportunities, and payment requests before trusting them.
+LetCheck is an online safety checking and practical guidance web application designed to help users evaluate suspicious links, messages, online job offers, freelance gigs, investment pitches, and payment requests before clicking, replying, or sending money.
 
-> **Kiroween 2026 Hackathon Category**: **FRANKENSTEIN** — Stitching together deterministic security heuristics, live threat-intelligence feeds, DNS inspection, Google Gemini AI interpretation, and a bilingual (`EN` / `Or`) safety interface into one cohesive consumer-protection tool.
-
-- **Live Application URL**: `[LIVE_APP_URL_PLACEHOLDER]` *(NEEDS MANUAL VERIFICATION after deployment)*
-- **Demonstration Video (YouTube, < 3 min)**: `[YOUTUBE_DEMO_VIDEO_URL_PLACEHOLDER]` *(NEEDS MANUAL VERIFICATION)*
-- **Public GitHub Repository**: `https://github.com/Duba92/letheck` *(branch `main`; push final workspace edits before submission)*
+Repository: `https://github.com/Duba92/letheck`
 
 ---
 
-## The Problem
+## Screenshots
 
-- People with limited internet and cybersecurity experience often struggle to recognize online scams.
-- People searching for ways to make money online are frequent targets of fake remote jobs, freelance traps, deceptive investment promises, and fraudulent earning platforms.
-- Scammers rely on convincing messages, lookalike websites, impersonation, and advance-payment requests to pressure victims into acting quickly.
-- Basic URL checkers focus only on raw website links and miss suspicious messages, job pitches, and payment requests.
-- General AI chatbots may produce confident-sounding explanations without checking live security evidence.
-
----
-
-## Our Solution
-
-LetCheck gives everyday users one place to check unfamiliar content before clicking, replying, or sending money. Users can submit:
-
-- Suspicious website links (including bare and defanged links like `hxxps://` or `[.]`)
-- SMS, WhatsApp, Telegram, and email messages
-- Online job and freelance offers
-- Online earning platforms, scholarships, and investment opportunities
-- Payment requests and suspicious financial instructions
-
-**How checking works:**
-
-1. You paste the suspicious link, message, offer, or payment request into a single universal checker.
-2. LetCheck identifies the submission type (`contentClassifier.ts`) and inspects structural and scam indicators deterministically (`urlAnalyzer.ts`, `contentSignals.ts`).
-3. The backend queries available threat-intelligence and DNS sources (`OpenPhish`, `PhishStats`, `Google Public DNS`, plus optional `Google Safe Browsing` and `URLhaus` when configured) without ever opening or crawling the destination webpage.
-4. Google Gemini (`@google/genai`) turns verified backend evidence into plain-language explanations and situation-specific next steps (`geminiAnalyzer.ts`) while strictly separated from deterministic verdict rules (`riskEngine.ts`).
-5. You receive a structured result separating verified findings, warning signs, unverified gaps, and actionable recovery guidance—in **English (`EN`)** or **Afaan Oromoo (`Or`)**.
-
-LetCheck is designed to help users make better-informed decisions—it does **not** guarantee that any opportunity is safe or detect every scam.
-
----
-
-## Who Is LetCheck For?
-
-- **Online money seekers** evaluating unfamiliar earning websites, side-income offers, and investment pitches
-- **Job seekers** checking remote work and online employment offers
-- **Freelancers** reviewing unfamiliar client offers, onboarding tasks, and payment terms
-- **People who received payment requests** involving release fees, deposits, or urgent transfers
-- **Beginners and less-experienced internet users** who want plain-language guidance
-- **Anyone** checking an unfamiliar link or message before trusting it
-
----
-
-## Explore LetCheck
-
-### Checker — Main Application
-
-The main workbench lets anyone paste a link, message, job offer, or payment request into one input box without technical knowledge. It automatically detects the content type, displays one of four clear risk classifications, separates verified evidence from warning signs and unverified claims, provides tailored recovery tabs (`clicked_link`, `paid_money`, `shared_credentials`), warns when secrets like OTPs/PINs/cards are pasted, and supports both **English (`EN`)** and **Afaan Oromoo (`Or`)**.
-
+### Universal Safety Checker
 ![LetCheck Checker Page](./docs/screenshots/checker-page.png)
 
-### Be Know — Understanding Online Safety
-
-**Be Know** is a transparency page explaining how LetCheck inspects links and messages, what each of the four risk classifications means (and does not guarantee), and how user privacy is protected.
-
+### Be Know Guidance & Safety Reference
 ![LetCheck Be Know Page](./docs/screenshots/be-know-page.png)
 
 ---
 
-## Main Features
+## Problem & Solution
 
-- **Universal checking:** Supports links, messages, job offers, freelance pitches, scholarships, earning opportunities, and payment requests.
-- **Zero-crawl URL & SSRF safety:** Inspects links structurally using `tldts` (Mozilla Public Suffix List) without visiting destination pages, blocking private/internal IPs, IPv4-mapped IPv6 addresses, and DNS-rebinding hosts.
-- **Deterministic scam pattern engine:** Catches upfront/advance fees, OTP/PIN/seed-phrase harvesting, unrealistic guaranteed returns, fake click/rating tasks, irreversible payment demands, prompt injection, and HTML/script injection.
-- **Evidence-based classifications:** Separates verified facts, suspicious indicators, and unverified claims across `MALICIOUS`, `SUSPICIOUS`, `NO KNOWN THREAT`, and `UNKNOWN`.
-- **AI-assisted explanations with safe fallback:** Uses Google Gemini (`gemini-4-hydrogen` primary, `gemini-3.1-flash-lite` fallback) strictly on the backend to clarify findings; if Gemini is unavailable or unconfigured, deterministic analysis still runs and ambiguous text degrades honestly to `UNKNOWN`.
-- **Actionable recovery guidance:** Adapts next steps via `POST /api/generate-advice` depending on whether the user already clicked a link, paid money, or shared credentials.
-- **Bilingual interface and reports:** Full English and Afaan Oromoo UI, indicators, summaries, and recovery steps.
+Everyday internet users—especially job seekers, freelancers, and people exploring online income opportunities—are frequently targeted by phishing links, upfront-fee job scams, OTP/credential theft, and fraudulent payment requests. Basic URL scanners ignore scam context inside messages, while general-purpose AI chatbots can hallucinate verification checks they never performed.
+
+LetCheck combines:
+
+1. **Automatic classification** (`server/services/contentClassifier.ts`) across standalone URLs and contextual text.
+2. **Zero-crawl URL & SSRF inspection** (`server/services/urlAnalyzer.ts`) using `tldts` (Mozilla Public Suffix List) without ever fetching or opening submitted destinations.
+3. **Deterministic scam-signal detection & secret masking** (`server/services/contentSignals.ts`) for advance-fee traps, credential/OTP harvesting, irreversible payment methods, prompt injection, and HTML/script injection.
+4. **Live threat-intelligence & DNS checks** (`server/services/threatIntel.ts`) querying OpenPhish, PhishStats, Google Public DNS, and optionally Google Safe Browsing and URLhaus.
+5. **Server-side Gemini interpretation** (`server/services/geminiAnalyzer.ts`) using `@google/genai` strictly to translate verified backend context into plain-language explanations and situation-specific steps.
+6. **Deterministic verdict & advice engines** (`server/services/riskEngine.ts`, `server/services/adviceEngine.ts`) that separate verified facts from unverified gaps and never let AI override threat-intelligence rules or guess safety when feeds are unavailable.
+
+---
+
+## Supported Check Categories
+
+Users paste any suspicious text or link into a single universal checker (`CheckerForm`), which routes and classifies:
+
+- **Website URLs** (explicit `http(s)://`, `www.`, bare domains, and defanged links such as `hxxps://` or `[.]`)
+- **Messages** (SMS, WhatsApp, Telegram, and email notices)
+- **Online & remote job offers**
+- **Freelance offers, scholarships, and online business pitches**
+- **Investment offers**
+- **Payment requests**
+
+---
+
+## Architecture Summary
+
+```
+React 19 SPA (src/) ──HTTPS JSON──▶ Express 4 API (server/app.ts)
+  ├── CheckerForm                     ├── Security Headers, Origin CORS & Rate Limiter
+  ├── ResultsView                     ├── Zod Validation & Control-Char Sanitization
+  └── BeKnowPage                      └── Check Orchestrator (checkOrchestrator.ts)
+                                            ├── contentClassifier.ts
+                                            ├── urlAnalyzer.ts (tldts PSL + SSRF checks)
+                                            ├── contentSignals.ts (heuristics + redaction)
+                                            ├── threatIntel.ts (feeds + Google DNS)
+                                            ├── geminiAnalyzer.ts (@google/genai)
+                                            ├── riskEngine.ts (deterministic verdict)
+                                            └── adviceEngine.ts (action & recovery steps)
+```
+
+Runtime entrypoints support both a unified Node.js server (`server.ts`) and Vercel Serverless Functions (`api/index.ts`). Detailed design notes are in [`docs/ARCHITECTURE.md`](./docs/ARCHITECTURE.md).
 
 ---
 
 ## Risk Classifications
 
+Every check assigns one of four evidence-bounded classifications:
+
 | Status | Meaning |
 |---|---|
-| `MALICIOUS` | Trusted threat-intelligence evidence confirms a known threat. |
-| `SUSPICIOUS` | Deterministic security or scam indicators suggest potential danger. |
-| `NO KNOWN THREAT` | Completed checks found no listed threat or strong red flags; **this is not a guarantee of safety**. |
-| `UNKNOWN` | Available evidence is insufficient, the domain is reserved/invalid, or external verification/AI services are unavailable. |
+| `MALICIOUS` | Trusted threat-intelligence evidence confirms a known threat (`CRITICAL` risk). |
+| `SUSPICIOUS` | Deterministic URL or scam indicators suggest elevated risk (`HIGH` or `MEDIUM`). |
+| `NO KNOWN THREAT` | Completed checks found no listed threat or strong red flags (`LOW`). **Not a guarantee of safety.** |
+| `UNKNOWN` | Input is insufficient, reserved/invalid, or required external checks/AI are unavailable. |
+
+---
+
+## Multilingual Support
+
+LetCheck supports full bilingual parity across UI copy, detected categories, deterministic indicators, risk rationales, summaries, and recovery steps:
+
+- **English (`en`)**
+- **Afaan Oromoo (`om`)**
+
+---
+
+## Threat Intelligence & AI Fallback Behavior
+
+- **Default keyless lookups:** `OpenPhishProvider` (15-minute feed cache), `PhishStatsProvider` (exact URL + validated host match), and `GoogleDnsProvider` (DoH resolution checking `NXDOMAIN`, `NOERROR`, `SERVFAIL`, and private-IP resolution). DNS resolution never masks threat-feed outages as `NO KNOWN THREAT`.
+- **Optional keyed lookups:** `GoogleSafeBrowsingProvider` (`GOOGLE_SAFE_BROWSING_API_KEY`) and `UrlhausProvider` (`URLHAUS_AUTH_KEY`).
+- **Gemini fallback & resilience:** `gemini-4-hydrogen` (`ThinkingLevel.LOW`) runs first within an `18_000ms` total budget, falling back sequentially to `gemini-3.1-flash-lite` (`ThinkingLevel.MINIMAL`) after clean cancellation on transient errors or timeouts.
+- **No-key / outage degradation:** When `GEMINI_API_KEY` is missing or Gemini is unavailable, deterministic URL, threat-intel, content-signal, and advice engines still produce a complete report, classifying ambiguous text as `UNKNOWN`.
 
 ---
 
 ## Technology Stack
 
-Verified against [`package.json`](./package.json) and repository source files:
-
-- **Frontend:** React (`19.x`), TypeScript, Vite (`8.x`), Tailwind CSS (`4.x`), `lucide-react`, `motion`
-- **Backend:** Node.js (`22.x`), Express (`4.x`), TypeScript, Zod (`4.x`)
-- **AI Integration:** Google Gemini API via `@google/genai` (`3.x`, server-side only)
-- **Threat Intelligence & DNS:**
-  - OpenPhish *(default keyless community phishing feed)*
-  - PhishStats *(default keyless threat lookup API)*
-  - Google Public DNS *(default keyless DNS-over-HTTPS resolution & private-IP rebinding check)*
-  - Google Safe Browsing v4 *(optional keyed provider via `GOOGLE_SAFE_BROWSING_API_KEY`)*
-  - URLhaus by abuse.ch *(optional keyed provider via `URLHAUS_AUTH_KEY`)*
+- **Frontend:** React 19, TypeScript, Vite 8, Tailwind CSS 4 (`@tailwindcss/vite`), `lucide-react`, `motion`
+- **Backend:** Node.js 22 (ESM), Express 4, Zod 4
 - **Domain Parsing:** `tldts` (Mozilla Public Suffix List)
-- **Rate Limiting & Deployment:** Upstash Redis REST *(optional distributed sliding-window store with in-memory fallback)*, Vercel (`vercel.json`, `api/index.ts`), Node.js server (`server.ts`), GitHub Actions (`.github/workflows/ci.yml`)
+- **AI SDK:** `@google/genai` (server-side only)
+- **Rate Limiting:** Upstash Redis REST (`fetch`-based atomic Lua sliding window) with in-memory fallback
+- **CI / Hosting:** GitHub Actions (`.github/workflows/ci.yml`), Node.js (`server.ts`), Vercel (`vercel.json`, `api/index.ts`)
 
 ---
 
-## Architecture & Project Documentation
+## Prerequisites & Installation
 
-- [`docs/ARCHITECTURE.md`](./docs/ARCHITECTURE.md) — System architecture, data flow, AI & threat-intel pipelines
-- [`docs/TESTING.md`](./docs/TESTING.md) — Automated tests, benchmarks, fallback checks, and live verification
-- [`docs/KIRO_USAGE.md`](./docs/KIRO_USAGE.md) — Factual documentation of `.kiro/` specs, steering, hooks, and workflow
-- [`docs/DEVPOST_SUBMISSION.md`](./docs/DEVPOST_SUBMISSION.md) — Complete Kiroween 2026 Devpost submission draft
-- [`docs/DEMO_SCRIPT.md`](./docs/DEMO_SCRIPT.md) — Timed ~2m 40s demonstration video script
-- [`docs/SUBMISSION_CHECKLIST.md`](./docs/SUBMISSION_CHECKLIST.md) — Stage 1/2 compliance, third-party terms, and optional bonus checklists
-- [`docs/PRE_EXISTING_WORK_DISCLOSURE.md`](./docs/PRE_EXISTING_WORK_DISCLOSURE.md) — Transparent pre-existing work and third-party attribution disclosure
-- [`SECURITY.md`](./SECURITY.md) — Security reporting, API safeguards, and limitations
-
----
-
-## Installation & Environment Configuration
-
-**Prerequisites:** Node.js `22.x` and `npm`.
-
-1. **Install dependencies:**
-
-   ```bash
-   npm ci
-   # Or, for local development:
-   # npm install
-   ```
-
-2. **Configure environment variables:**
-
-   ```bash
-   cp .env.example .env
-   ```
-
-   Edit `.env` (never commit `.env` or real keys):
-
-   | Variable | Required? | Purpose |
-   |---|---|---|
-   | `GEMINI_API_KEY` | Recommended | Server-side Google AI Studio API key for Gemini interpretation and tailored advice |
-   | `GOOGLE_SAFE_BROWSING_API_KEY` | Optional | Enables Google Safe Browsing v4 URL lookup |
-   | `URLHAUS_AUTH_KEY` | Optional | Enables URLhaus (abuse.ch) malware URL/host lookup |
-   | `UPSTASH_REDIS_REST_URL` | Optional | HTTPS endpoint for distributed rate limiting |
-   | `UPSTASH_REDIS_REST_TOKEN` | Optional | Bearer token for Upstash Redis REST API |
-   | `ALLOWED_ORIGINS` | Optional | Comma-separated allowed CORS origins (`https://...`) |
-   | `APP_URL` | Optional | Primary application origin automatically allowed by CORS |
-   | `TRUST_PROXY` | Optional | Express `trust proxy` hop count/setting (`1` default on Vercel/Cloud Run) |
-
----
-
-## Local Development, Testing & Deployment
-
-### Local Development
-Starts the Express API and Vite middleware on `http://localhost:3000`:
+- **Node.js:** `22.x`
+- **Package Manager:** `npm`
 
 ```bash
-npm run dev
+npm ci
 ```
 
-### Testing & Verification
+---
+
+## Environment Configuration
+
+Copy `.env.example` to `.env` for local development (never commit `.env` or secret keys):
+
 ```bash
-npm test          # Runs all 43 automated tests in tests/letcheck.test.ts
-npm run lint      # Runs TypeScript type checking (tsc --noEmit)
-npm run build     # Builds the frontend production bundle to dist/
+cp .env.example .env
 ```
 
-To verify a live deployed instance (health, CSP headers, Gemini, Upstash, bilingual checks):
+| Variable | Required | Purpose |
+|---|---|---|
+| `GEMINI_API_KEY` | Recommended | Server-side Gemini API key for interpretation and tailored advice |
+| `GOOGLE_SAFE_BROWSING_API_KEY` | Optional | Enables Google Safe Browsing v4 URL threat lookup |
+| `URLHAUS_AUTH_KEY` | Optional | Enables URLhaus (abuse.ch) malware URL and host lookup |
+| `UPSTASH_REDIS_REST_URL` | Optional | HTTPS endpoint for distributed Upstash Redis rate limiting |
+| `UPSTASH_REDIS_REST_TOKEN` | Optional | Bearer token for Upstash Redis REST API |
+| `ALLOWED_ORIGINS` | Optional | Comma-separated origin allowlist for CORS (`https://...`) |
+| `APP_URL` | Optional | Primary application origin automatically allowed by CORS |
+| `TRUST_PROXY` | Optional | Express `trust proxy` setting (`1` default on Vercel and Cloud Run) |
+
+---
+
+## Development, Testing & Verification
+
+```bash
+npm run dev       # Start Express API + Vite dev middleware on http://localhost:3000
+npm test          # Run the automated unit, integration, and security test suite
+npm run lint      # Run TypeScript type checking (tsc --noEmit)
+npm run build     # Build the production frontend bundle into dist/
+```
+
+To verify a live deployed instance (`GET /`, `/api/health`, `/api/check`, CSP headers, and distributed rate limiting):
+
 ```bash
 npm run verify:prod -- https://your-deployed-url.example
 ```
 
-### Deployment
+See [`docs/TESTING.md`](./docs/TESTING.md) for test coverage details.
 
-**Option A — Node.js Server (Port 3000)**
+---
+
+## Deployment
+
+### Node.js Server
+
 ```bash
 npm run build
 NODE_ENV=production npm start
 ```
-Serves API routes under `/api/*` and the built SPA from `dist/` on `0.0.0.0:${PORT:-3000}`.
 
-**Option B — Vercel**
+Serves `/api/*` and static `dist/` assets on `0.0.0.0:${PORT:-3000}`.
+
+### Vercel Serverless
+
 Configured via [`vercel.json`](./vercel.json) and [`api/index.ts`](./api/index.ts):
-- Builds `dist/` via Vite and routes `/api/*` to the serverless Express handler (`maxDuration: 30`).
-- Configure server-side secrets (`GEMINI_API_KEY`, and optional `URLHAUS_AUTH_KEY`, `GOOGLE_SAFE_BROWSING_API_KEY`, `UPSTASH_REDIS_REST_*`, `ALLOWED_ORIGINS`) in your Vercel project settings.
-
----
-
-## API Endpoints
-
-Implemented in [`server/app.ts`](./server/app.ts):
-
-- `GET /api/health` — API health, non-secret capability flags, and rate-limiter/Redis status.
-- `POST /api/check` — Auto-classifies `{ content, language }` and runs the URL or text pipeline.
-- `POST /api/check-url` — Analyzes `{ url, language }` using structural checks, DNS, threat intel, and optional Gemini explanation.
-- `POST /api/check-message` — Analyzes `{ content, subType, language, senderInfo }` for SMS, WhatsApp, Telegram, or email.
-- `POST /api/check-opportunity` — Analyzes `{ content, subType, language, senderInfo }` for jobs, freelance gigs, scholarships, investments, or payment requests.
-- `POST /api/generate-advice` — Returns tailored practical safety and recovery steps for `{ status, inputType, indicators, language, affectedScenario }`.
+- Runs `npm run build` and serves `dist/`.
+- Routes `/api/*` to the serverless Express handler (`maxDuration: 30`).
+- Configure server environment variables (`GEMINI_API_KEY`, optional threat-intel/Upstash keys, and `ALLOWED_ORIGINS`) in project settings.
 
 ---
 
 ## Security & Limitations
 
-- **No destination crawling:** Submitted links are never visited or rendered.
-- **No guarantees:** `NO KNOWN THREAT` does not guarantee a link or sender is legitimate; newly created or private scams may not appear in threat databases yet.
-- **Not legal, financial, or law-enforcement advice:** LetCheck provides practical safety guidance to support user judgment.
-- See [`SECURITY.md`](./SECURITY.md) for full threat model details and limitations.
+- **Zero-crawl guarantee:** Submitted URLs are never fetched, opened, or executed.
+- **Not a safety guarantee:** `NO KNOWN THREAT` means completed checks found no listed threat or strong red flags at check time; newly launched or private scams may not yet be reported.
+- **No identity verification:** LetCheck does not verify corporate registration, government licensing, or sender ownership.
+- **Not professional advice:** Outputs support user judgment and do not replace banking fraud teams, legal counsel, or law enforcement.
+
+For full security architecture and vulnerability reporting instructions, see [`SECURITY.md`](./SECURITY.md).
 
 ---
 
 ## License
 
-LetCheck source code is licensed under the [MIT License](./LICENSE). Third-party libraries and external threat-intelligence services remain subject to their respective licenses and terms.
+Licensed under the [MIT License](./LICENSE). Third-party packages and external threat-intelligence feeds are subject to their respective licenses and terms.

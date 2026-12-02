@@ -413,9 +413,14 @@ export class GoogleDnsProvider implements ThreatIntelProvider {
 export class GoogleSafeBrowsingProvider implements ThreatIntelProvider {
   public readonly name = 'Google Safe Browsing';
   private readonly apiKey: string | undefined;
+  private readonly fetchFn: typeof fetch;
 
-  constructor(apiKey = process.env.GOOGLE_SAFE_BROWSING_API_KEY) {
+  constructor(
+    apiKey = process.env.GOOGLE_SAFE_BROWSING_API_KEY,
+    fetchFn: typeof fetch = fetch
+  ) {
     this.apiKey = apiKey?.trim() || undefined;
+    this.fetchFn = fetchFn;
   }
 
   async checkUrl(normalizedUrl: string): Promise<ThreatIntelCheckResult> {
@@ -432,7 +437,7 @@ export class GoogleSafeBrowsingProvider implements ThreatIntelProvider {
 
     try {
       const endpoint = `https://safebrowsing.googleapis.com/v4/threatMatches:find?key=${encodeURIComponent(this.apiKey)}`;
-      const response = await fetchWithTimeout(fetch, endpoint, {
+      const response = await fetchWithTimeout(this.fetchFn, endpoint, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -508,9 +513,14 @@ export class GoogleSafeBrowsingProvider implements ThreatIntelProvider {
 export class UrlhausProvider implements ThreatIntelProvider {
   public readonly name = 'URLhaus (abuse.ch)';
   private readonly authKey: string | undefined;
+  private readonly fetchFn: typeof fetch;
 
-  constructor(authKey = process.env.URLHAUS_AUTH_KEY) {
+  constructor(
+    authKey = process.env.URLHAUS_AUTH_KEY,
+    fetchFn: typeof fetch = fetch
+  ) {
     this.authKey = authKey?.trim() || undefined;
+    this.fetchFn = fetchFn;
   }
 
   async checkUrl(
@@ -526,7 +536,7 @@ export class UrlhausProvider implements ThreatIntelProvider {
 
     try {
       const formBody = new URLSearchParams({ url: normalizedUrl }).toString();
-      const response = await fetchWithTimeout(fetch, 'https://urlhaus-api.abuse.ch/v1/url/', {
+      const response = await fetchWithTimeout(this.fetchFn, 'https://urlhaus-api.abuse.ch/v1/url/', {
         method: 'POST',
         headers,
         body: formBody,
@@ -580,7 +590,7 @@ export class UrlhausProvider implements ThreatIntelProvider {
 
       const hostBody = new URLSearchParams({ host: hostname }).toString();
       const hostRes = await fetchWithTimeout(
-        fetch,
+        this.fetchFn,
         'https://urlhaus-api.abuse.ch/v1/host/',
         {
           method: 'POST',

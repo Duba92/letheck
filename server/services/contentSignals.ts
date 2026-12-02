@@ -1,4 +1,5 @@
 import type { InputSubType, Language } from '../../src/types/letcheck.ts';
+import { t } from './i18n.ts';
 
 export interface DeterministicSignal {
   code: string;
@@ -36,10 +37,6 @@ function looksLikeNonTransactionalText(
     return false;
   }
   return HARMLESS_ADVICE_OR_BLESSING_REGEX.test(trimmed);
-}
-
-function t(lang: Language, en: string, om: string): string {
-  return lang === 'om' ? om : en;
 }
 
 export function detectSensitiveCredentialsInSubmission(text: string): {

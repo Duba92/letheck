@@ -13,13 +13,10 @@ import {
   detectSensitiveCredentialsInSubmission,
 } from './contentSignals.ts';
 import { interpretSubmissionWithGemini } from './geminiAnalyzer.ts';
+import { t } from './i18n.ts';
 import { evaluateRisk } from './riskEngine.ts';
 import { ThreatIntelService } from './threatIntel.ts';
 import { analyzeUrlStructure, extractUrlsFromText } from './urlAnalyzer.ts';
-
-function t(lang: Language, en: string, om: string): string {
-  return lang === 'om' ? om : en;
-}
 
 function buildAuthoritativeSummary(params: {
   status: RiskClassification;

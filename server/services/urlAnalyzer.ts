@@ -4,6 +4,7 @@ import type {
   UrlAnalysisSummary,
   UrlStructureFinding,
 } from '../../src/types/letcheck.ts';
+import { t } from './i18n.ts';
 
 const SHORTENER_DOMAINS = new Set([
   'bit.ly',
@@ -138,10 +139,6 @@ const KNOWN_BRANDS: KnownBrand[] = [
   { name: 'M-Pesa', tokens: ['mpesa', 'safaricom'], officialDomains: ['safaricom.co.ke', 'mpesa.in'] },
   { name: 'Chase', tokens: ['chasebank'], officialDomains: ['chase.com'] },
 ];
-
-function t(lang: Language, en: string, om: string): string {
-  return lang === 'om' ? om : en;
-}
 
 function normalizeLeet(str: string): string {
   return str

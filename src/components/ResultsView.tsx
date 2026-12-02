@@ -16,6 +16,7 @@ import { useEffect, useState } from 'react';
 import type { TranslationStrings } from '../i18n/translations';
 import type {
   AnalysisReport,
+  AnalysisSourceItem,
   Language,
   PracticalAdviceSections,
   RiskClassification,
@@ -114,6 +115,28 @@ function getClassificationStyles(status: RiskClassification) {
         icon: <HelpCircle className="w-7 h-7 text-slate-600 shrink-0" aria-hidden="true" />,
       };
   }
+}
+
+function getSourceBadgeLabel(src: AnalysisSourceItem): string {
+  if (src.verdictLabel) return src.verdictLabel;
+  switch (src.status) {
+    case 'threat_found':
+      return 'MATCH';
+    case 'checked':
+      return 'CHECKED';
+    case 'not_checked':
+      return 'NOT CHECKED';
+    case 'unavailable':
+      return 'UNAVAILABLE';
+    default:
+      return 'ERROR';
+  }
+}
+
+function getSourceBadgeTone(status: AnalysisSourceItem['status']): string {
+  if (status === 'threat_found') return 'text-red-700';
+  if (status === 'checked') return 'text-emerald-700';
+  return 'text-slate-500';
 }
 
 function formatPlainTextReport(report: AnalysisReport): string {
@@ -436,35 +459,14 @@ export function ResultsView({
                 {t.results.sourcesCheckedLabel}
               </p>
               <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5 text-xs text-slate-600">
-                {report.sources.map((src, idx) => {
-                  const badge =
-                    src.verdictLabel ??
-                    (src.status === 'threat_found'
-                      ? 'MATCH'
-                      : src.status === 'checked'
-                        ? 'CHECKED'
-                        : src.status === 'not_checked'
-                          ? 'NOT CHECKED'
-                          : src.status === 'unavailable'
-                            ? 'UNAVAILABLE'
-                            : 'ERROR');
-                  return (
-                    <span key={idx} className="inline-flex items-center gap-1.5">
-                      <span className="font-medium text-slate-800">{src.name}:</span>
-                      <span
-                        className={`font-mono font-semibold ${
-                          src.status === 'threat_found'
-                            ? 'text-red-700'
-                            : src.status === 'checked'
-                              ? 'text-emerald-700'
-                              : 'text-slate-500'
-                        }`}
-                      >
-                        {badge}
-                      </span>
+                {report.sources.map((src, idx) => (
+                  <span key={idx} className="inline-flex items-center gap-1.5">
+                    <span className="font-medium text-slate-800">{src.name}:</span>
+                    <span className={`font-mono font-semibold ${getSourceBadgeTone(src.status)}`}>
+                      {getSourceBadgeLabel(src)}
                     </span>
-                  );
-                })}
+                  </span>
+                ))}
               </div>
             </div>
           )}
@@ -658,17 +660,6 @@ export function ResultsView({
           </summary>
           <div className="mt-4 grid grid-cols-1 md:grid-cols-2 gap-3">
             {report.sources.map((src, idx) => {
-              const badge =
-                src.verdictLabel ??
-                (src.status === 'threat_found'
-                  ? 'MATCH'
-                  : src.status === 'checked'
-                    ? 'CHECKED'
-                    : src.status === 'not_checked'
-                      ? 'NOT CHECKED'
-                      : src.status === 'unavailable'
-                        ? 'UNAVAILABLE'
-                        : 'ERROR');
               const srcTime = src.checkedAt
                 ? new Date(src.checkedAt).toLocaleTimeString('en-US', {
                     hour: '2-digit',
@@ -683,16 +674,8 @@ export function ResultsView({
                 >
                   <div className="flex items-center justify-between gap-2 text-xs">
                     <span className="font-semibold text-slate-900">{src.name}</span>
-                    <span
-                      className={`font-mono font-semibold ${
-                        src.status === 'threat_found'
-                          ? 'text-red-700'
-                          : src.status === 'checked'
-                            ? 'text-emerald-700'
-                            : 'text-slate-500'
-                      }`}
-                    >
-                      {badge}
+                    <span className={`font-mono font-semibold ${getSourceBadgeTone(src.status)}`}>
+                      {getSourceBadgeLabel(src)}
                     </span>
                   </div>
                   <p className="text-xs text-slate-600 leading-relaxed">{src.note}</p>

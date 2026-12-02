@@ -20,7 +20,7 @@ Run the full automated suite in [`tests/letcheck.test.ts`](../tests/letcheck.tes
 npm test
 ```
 
-This executes `tsx --test tests/*.test.ts` using Node's built-in test runner (`node:test`) and `node:assert/strict`. All **43 automated tests** run locally using deterministic engines, local HTTP test servers, and explicit mocked/stubbed external providers (no live internet or API keys required).
+This executes `tsx --test tests/*.test.ts` using Node's built-in test runner (`node:test`) and `node:assert/strict`. All **44 automated tests** run locally using deterministic engines, local HTTP test servers, and explicit mocked/stubbed external providers (no live internet or API keys required).
 
 ### Coverage Breakdown in `tests/letcheck.test.ts`
 
@@ -82,4 +82,4 @@ It checks:
 3. Bilingual `POST /api/check` (`en` and `om`) returning `SUSPICIOUS` within Vercel's 30s duration limit.
 4. Distributed `X-RateLimit-Remaining` decrement across requests.
 
-> **Important**: `scripts/verify-production.ts` requires a live deployed server configured with `GEMINI_API_KEY` and Upstash Redis (`UPSTASH_REDIS_REST_URL`, `UPSTASH_REDIS_REST_TOKEN`). In local/sandbox runs without those environment variables or a live production deployment, live third-party connectivity remains **NEEDS MANUAL VERIFICATION**.
+> **Note**: `scripts/verify-production.ts` expects a deployed server configured with `GEMINI_API_KEY` and Upstash Redis (`UPSTASH_REDIS_REST_URL`, `UPSTASH_REDIS_REST_TOKEN`) so it can verify both AI enrichment and distributed rate limiting against live endpoints.

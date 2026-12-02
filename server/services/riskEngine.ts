@@ -8,6 +8,7 @@ import type {
   UrlAnalysisSummary,
 } from '../../src/types/letcheck.ts';
 import type { DeterministicSignal } from './contentSignals.ts';
+import { t } from './i18n.ts';
 
 export interface RiskEngineInput {
   mode: 'url' | 'text';
@@ -35,10 +36,6 @@ export interface RiskEngineDecision {
 }
 
 const DNS_PROVIDER_NAME = 'Google Public DNS Lookup';
-
-function t(lang: Language, en: string, om: string): string {
-  return lang === 'om' ? om : en;
-}
 
 function mapThreatResultToSource(
   item: ThreatIntelCheckResult

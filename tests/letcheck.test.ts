@@ -46,9 +46,11 @@ import {
 } from '../server/services/riskEngine.ts';
 import {
   GoogleDnsProvider,
+  GoogleSafeBrowsingProvider,
   OpenPhishProvider,
   PhishStatsProvider,
   ThreatIntelService,
+  UrlhausProvider,
   type ThreatIntelProvider,
 } from '../server/services/threatIntel.ts';
 import { analyzeUrlStructure, extractUrlsFromText } from '../server/services/urlAnalyzer.ts';
@@ -2995,6 +2997,42 @@ test('43. Gemini normalizes/clamps verbose valid arrays, treats non-caller SDK A
   assert.equal(strayRes.errorCategory, 'unknown');
 });
 
+test('44. GoogleSafeBrowsingProvider and UrlhausProvider handle missing keys, auth rejection, and threat matches deterministically', async () => {
+  const missingKeyGsb = new GoogleSafeBrowsingProvider('');
+  const gsbUnavail = await missingKeyGsb.checkUrl('https://portal.example.org/');
+  assert.equal(gsbUnavail.status, 'unavailable');
 
+  const matchGsb = new GoogleSafeBrowsingProvider('test-gsb-key', async () =>
+    new Response(
+      JSON.stringify({ matches: [{ threatType: 'SOCIAL_ENGINEERING' }] }),
+      { status: 200 }
+    )
+  );
+  const gsbHit = await matchGsb.checkUrl('https://evil-login.top/');
+  assert.equal(gsbHit.status, 'threat_found');
+  assert.deepEqual(gsbHit.threatTypes, ['SOCIAL_ENGINEERING']);
 
+  const unauthUrlhaus = new UrlhausProvider(undefined, async () =>
+    new Response('Unauthorized', { status: 401 })
+  );
+  const urlhausUnavail = await unauthUrlhaus.checkUrl(
+    'https://portal.example.org/',
+    'portal.example.org'
+  );
+  assert.equal(urlhausUnavail.status, 'unavailable');
 
+  const hostHitUrlhaus = new UrlhausProvider('test-urlhaus-key', async (url) => {
+    if (String(url).includes('/v1/url/')) {
+      return new Response(JSON.stringify({ query_status: 'no_results' }), { status: 200 });
+    }
+    return new Response(JSON.stringify({ query_status: 'ok', url_count: 3 }), {
+      status: 200,
+    });
+  });
+  const urlhausHit = await hostHitUrlhaus.checkUrl(
+    'https://dropper.example.top/a.exe',
+    'dropper.example.top'
+  );
+  assert.equal(urlhausHit.status, 'threat_found');
+  assert.deepEqual(urlhausHit.threatTypes, ['HOST_WITH_MALICIOUS_URLS']);
+});

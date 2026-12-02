@@ -2,7 +2,7 @@
 
 ## 1. Architectural Overview
 
-LetCheck is a full-stack TypeScript web application designed around a **defense-in-depth, evidence-bounded "Frankenstein" pipeline**. Instead of trusting an LLM alone or checking raw URLs in isolation, LetCheck stitches together deterministic URL & content analysis, live external threat intelligence & DNS verification, and Google Gemini contextual interpretation under a deterministic risk-classification engine.
+LetCheck is a full-stack TypeScript web application built around a **defense-in-depth, evidence-bounded verification pipeline**. Instead of trusting an LLM alone or checking raw URLs in isolation, LetCheck combines deterministic URL and content analysis, external threat-intelligence and DNS lookups, and server-side Google Gemini interpretation under a deterministic risk-classification engine.
 
 ```
 [React 19 SPA (src/)]
