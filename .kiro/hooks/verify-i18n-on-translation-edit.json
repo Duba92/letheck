@@ -1,0 +1,17 @@
+{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "verify-i18n-on-translation-edit",
+      "description": "Run TypeScript type check and production Vite build when bilingual translations or example scenarios are saved.",
+      "trigger": "PostFileSave",
+      "matcher": "(^|/)src/(i18n/translations|data/examples)\\.ts$",
+      "enabled": true,
+      "timeout": 120,
+      "action": {
+        "type": "command",
+        "command": "npm run lint && npm run build"
+      }
+    }
+  ]
+}

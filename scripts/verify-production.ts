@@ -12,7 +12,7 @@ async function main(): Promise<void> {
   const rawTarget = process.argv[2]?.trim();
   if (!rawTarget) {
     console.error(
-      'Usage: bun run verify:prod <BASE_URL>\nExample: bun run verify:prod https://your-project.vercel.app'
+      'Usage: npm run verify:prod -- <BASE_URL>\nExample: npm run verify:prod -- https://your-project.vercel.app'
     );
     process.exit(1);
   }

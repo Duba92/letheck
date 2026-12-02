@@ -1,0 +1,17 @@
+{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "verify-tests-on-server-edit",
+      "description": "Run TypeScript type check and automated test suite when backend server services, middleware, or shared types are saved.",
+      "trigger": "PostFileSave",
+      "matcher": "(^|/)(server/.*|src/types/letcheck)\\.ts$",
+      "enabled": true,
+      "timeout": 120,
+      "action": {
+        "type": "command",
+        "command": "npm run lint && npm test"
+      }
+    }
+  ]
+}

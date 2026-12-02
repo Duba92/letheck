@@ -2145,7 +2145,7 @@ test('34. Vercel serverless entrypoint (api/index.ts), edge IP resolution, and P
   }
 });
 
-test('35. vercel.json uses Bun build, preserves bun.lock auto-detection, and enforces hardened frame-ancestors CSP', () => {
+test('35. vercel.json uses npm build, preserves package-lock.json auto-detection, and enforces hardened frame-ancestors CSP', () => {
   const raw = fs.readFileSync(path.resolve('vercel.json'), 'utf8');
   const config = JSON.parse(raw) as {
     framework?: string;
@@ -2161,9 +2161,9 @@ test('35. vercel.json uses Bun build, preserves bun.lock auto-detection, and enf
   };
 
   assert.equal(config.framework, 'vite');
-  assert.equal(config.buildCommand, 'bun run build');
+  assert.equal(config.buildCommand, 'npm run build');
   assert.equal(config.outputDirectory, 'dist');
-  assert.ok(!config.installCommand || !config.installCommand.includes('npm install'));
+  assert.ok(!config.installCommand || !config.installCommand.includes('bun install'));
   assert.equal(config.functions?.['api/index.ts']?.maxDuration, 30);
 
   const rewrites = config.rewrites ?? [];
@@ -2193,7 +2193,7 @@ test('35. vercel.json uses Bun build, preserves bun.lock auto-detection, and enf
 });
 
 test('36. [MOCKED] Production-readiness: metadata, CI config, bilingual endpoints, Gemini flag, Upstash auth, distributed limit, and Vercel timeout budget', async () => {
-  // 1. Validate package.json metadata & Bun lockfile + GitHub Actions CI workflow
+  // 1. Validate package.json metadata & npm lockfile + GitHub Actions CI workflow
   const pkg = JSON.parse(fs.readFileSync(path.resolve('package.json'), 'utf8')) as {
     name?: string;
     engines?: { node?: string };
@@ -2201,18 +2201,18 @@ test('36. [MOCKED] Production-readiness: metadata, CI config, bilingual endpoint
   };
   assert.equal(pkg.name, 'letcheck');
   assert.equal(pkg.engines?.node, '22.x');
-  assert.ok(fs.existsSync(path.resolve('bun.lock')), 'Expected bun.lock to exist');
+  assert.ok(fs.existsSync(path.resolve('package-lock.json')), 'Expected package-lock.json to exist');
 
   const ciWorkflow = fs.readFileSync(
     path.resolve('.github/workflows/ci.yml'),
     'utf8'
   );
   assert.match(ciWorkflow, /node-version:\s*['"]?22['"]?/);
-  assert.match(ciWorkflow, /setup-bun/);
-  assert.match(ciWorkflow, /bun install --frozen-lockfile/);
-  assert.match(ciWorkflow, /bun run test/);
-  assert.match(ciWorkflow, /bun run lint/);
-  assert.match(ciWorkflow, /bun run build/);
+  assert.match(ciWorkflow, /cache:\s*['"]?npm['"]?/);
+  assert.match(ciWorkflow, /npm ci/);
+  assert.match(ciWorkflow, /npm test/);
+  assert.match(ciWorkflow, /npm run lint/);
+  assert.match(ciWorkflow, /npm run build/);
 
   // 2. Mocked distributed Upstash store + bilingual POST /api/check + Gemini availability toggle
   const sharedBuckets = new Map<string, { score: number; member: string }[]>();
@@ -2405,12 +2405,12 @@ const validGeminiAdvicePayload = {
   if_shared_credentials: ['Reset your account password and enable MFA.'],
 };
 
-test('37. Gemini primary model (gemini-3.5-flash-lite + MINIMAL) succeeds with SDK timeout, AbortSignal, and safe diagnostics', async () => {
+test('37. Gemini primary model (gemini-4-hydrogen + LOW) succeeds with SDK timeout, AbortSignal, and safe diagnostics', async () => {
   assert.equal(DEFAULT_GEMINI_TIMEOUT_MS, 18_000);
-  assert.equal(PRIMARY_GEMINI_MODEL.model, 'gemini-3.5-flash-lite');
-  assert.equal(PRIMARY_GEMINI_MODEL.thinkingLevel, ThinkingLevel.MINIMAL);
-  assert.equal(SECONDARY_GEMINI_MODEL.model, 'gemini-4-hydrogen');
-  assert.equal(SECONDARY_GEMINI_MODEL.thinkingLevel, ThinkingLevel.LOW);
+  assert.equal(PRIMARY_GEMINI_MODEL.model, 'gemini-4-hydrogen');
+  assert.equal(PRIMARY_GEMINI_MODEL.thinkingLevel, ThinkingLevel.LOW);
+  assert.equal(SECONDARY_GEMINI_MODEL.model, 'gemini-3.1-flash-lite');
+  assert.equal(SECONDARY_GEMINI_MODEL.thinkingLevel, ThinkingLevel.MINIMAL);
 
   const capturedRequests: Array<{
     model: string;
@@ -2466,11 +2466,11 @@ test('37. Gemini primary model (gemini-3.5-flash-lite + MINIMAL) succeeds with S
   );
 
   assert.equal(result.available, true);
-  assert.equal(result.modelUsed, 'gemini-3.5-flash-lite');
+  assert.equal(result.modelUsed, 'gemini-4-hydrogen');
   assert.equal(result.usedFallback, false);
   assert.equal(capturedRequests.length, 1);
-  assert.equal(capturedRequests[0].model, 'gemini-3.5-flash-lite');
-  assert.equal(capturedRequests[0].thinkingLevel, ThinkingLevel.MINIMAL);
+  assert.equal(capturedRequests[0].model, 'gemini-4-hydrogen');
+  assert.equal(capturedRequests[0].thinkingLevel, ThinkingLevel.LOW);
   assert.equal(capturedRequests[0].retryAttempts, 1);
   assert.equal(capturedRequests[0].userAgent, 'aistudio-build');
   assert.equal(capturedRequests[0].hasAbortSignal, true);
@@ -2479,12 +2479,12 @@ test('37. Gemini primary model (gemini-3.5-flash-lite + MINIMAL) succeeds with S
   // Diagnostic logs never include submitted content or secrets
   assert.equal(logs.length, 1);
   assert.equal(logs[0].success, true);
-  assert.equal(logs[0].model, 'gemini-3.5-flash-lite');
+  assert.equal(logs[0].model, 'gemini-4-hydrogen');
   assert.equal(logs[0].usedFallback, false);
   assert.equal(JSON.stringify(logs[0]).includes('SECRET_OTP_998877'), false);
 });
 
-test('38. Gemini primary timeout aborts prior request before controlled fallback to gemini-4-hydrogen (never concurrent)', async () => {
+test('38. Gemini primary timeout aborts prior request before controlled fallback to gemini-3.1-flash-lite (never concurrent)', async () => {
   let activeRequests = 0;
   let maxConcurrentRequests = 0;
   let firstAttemptSignal: AbortSignal | undefined;
@@ -2523,7 +2523,7 @@ test('38. Gemini primary timeout aborts prior request before controlled fallback
         // Secondary call must not start until primary signal is already aborted & inactive
         assert.equal(firstAttemptSignal?.aborted, true);
         assert.equal(activeRequests, 1);
-        assert.equal(req.config?.thinkingConfig?.thinkingLevel, ThinkingLevel.LOW);
+        assert.equal(req.config?.thinkingConfig?.thinkingLevel, ThinkingLevel.MINIMAL);
         activeRequests -= 1;
         return Promise.resolve({ text: JSON.stringify(validGeminiInterpretationPayload) });
       },
@@ -2549,8 +2549,8 @@ test('38. Gemini primary timeout aborts prior request before controlled fallback
 
   assert.equal(res.available, true);
   assert.equal(res.usedFallback, true);
-  assert.equal(res.modelUsed, 'gemini-4-hydrogen');
-  assert.deepEqual(modelsCalled, ['gemini-3.5-flash-lite', 'gemini-4-hydrogen']);
+  assert.equal(res.modelUsed, 'gemini-3.1-flash-lite');
+  assert.deepEqual(modelsCalled, ['gemini-4-hydrogen', 'gemini-3.1-flash-lite']);
   assert.equal(maxConcurrentRequests, 1);
   assert.equal(logs.length, 2);
   assert.equal(logs[0].timedOut, true);
@@ -2591,8 +2591,8 @@ test('39. Gemini handles HTTP 503/502, temporary network failures, and HTTP 429 
   );
   assert.equal(advice503.available, true);
   assert.equal(advice503.usedFallback, true);
-  assert.equal(advice503.modelUsed, 'gemini-4-hydrogen');
-  assert.deepEqual(calls503, ['gemini-3.5-flash-lite', 'gemini-4-hydrogen']);
+  assert.equal(advice503.modelUsed, 'gemini-3.1-flash-lite');
+  assert.deepEqual(calls503, ['gemini-4-hydrogen', 'gemini-3.1-flash-lite']);
 
   // 2) Temporary network error on primary -> fallback succeeds
   const callsNet: string[] = [];
@@ -2629,7 +2629,7 @@ test('39. Gemini handles HTTP 503/502, temporary network failures, and HTTP 429 
   );
   assert.equal(netRes.available, true);
   assert.equal(netRes.usedFallback, true);
-  assert.deepEqual(callsNet, ['gemini-3.5-flash-lite', 'gemini-4-hydrogen']);
+  assert.deepEqual(callsNet, ['gemini-4-hydrogen', 'gemini-3.1-flash-lite']);
 
   // 3) Persistent HTTP 429 rate limiting differentiates quota error without spinning endlessly
   let calls429 = 0;

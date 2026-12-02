@@ -15,7 +15,7 @@ concurrency:
 
 jobs:
   verify:
-    name: Test, Lint & Build (Node 22 + Bun)
+    name: Test, Lint & Build (Node 22 + npm)
     runs-on: ubuntu-latest
     timeout-minutes: 10
 
@@ -27,20 +27,16 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: '22'
+          cache: 'npm'
 
-      - name: Set up Bun
-        uses: oven-sh/setup-bun@v2
-        with:
-          bun-version: '1.4.4'
-
-      - name: Install dependencies cleanly from bun.lock
-        run: bun install --frozen-lockfile
+      - name: Install dependencies cleanly from package-lock.json
+        run: npm ci
 
       - name: Run automated test suite
-        run: bun run test
+        run: npm test
 
       - name: Run TypeScript type check
-        run: bun run lint
+        run: npm run lint
 
       - name: Build production Vite bundle
-        run: bun run build
+        run: npm run build

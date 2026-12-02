@@ -4,6 +4,48 @@ import fs from 'fs';
 import path from 'path';
 import {defineConfig} from 'vite';
 
+const AI_STUDIO_PREVIEW_HOSTS = [
+  'ais-dev-u2lk3tl45mznq4yjpkaqk2-656569442685.europe-west2.run.app',
+  'ais-pre-u2lk3tl45mznq4yjpkaqk2-656569442685.europe-west2.run.app',
+] as const;
+
+function resolveTrustedDevHosts(): string[] {
+  const hosts = new Set<string>([
+    'localhost',
+    '127.0.0.1',
+    ...AI_STUDIO_PREVIEW_HOSTS,
+  ]);
+
+  const appUrl = process.env.APP_URL?.trim();
+  if (appUrl) {
+    try {
+      const parsed = new URL(appUrl);
+      if (parsed.hostname) {
+        hosts.add(parsed.hostname.toLowerCase());
+      }
+    } catch {
+      // Ignore malformed APP_URL
+    }
+  }
+
+  const additionalHosts =
+    process.env.__VITE_ADDITIONAL_SERVER_ALLOWED_HOSTS?.split(',') ?? [];
+  for (const raw of additionalHosts) {
+    const candidate = raw.trim().toLowerCase();
+    if (
+      candidate &&
+      candidate !== '*' &&
+      !candidate.startsWith('.') &&
+      !candidate.includes('*') &&
+      !candidate.includes('/')
+    ) {
+      hosts.add(candidate);
+    }
+  }
+
+  return Array.from(hosts);
+}
+
 export default defineConfig(() => {
   return {
     plugins: [
@@ -40,7 +82,7 @@ export default defineConfig(() => {
     server: {
       host: '0.0.0.0',
       port: 3000,
-      allowedHosts: true as const,
+      allowedHosts: resolveTrustedDevHosts(),
       // HMR is disabled in AI Studio via DISABLE_HMR env var.
       // Do not modify—file watching is disabled to prevent flickering during agent edits.
       hmr: process.env.DISABLE_HMR !== 'true',

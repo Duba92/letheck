@@ -88,13 +88,13 @@ const GeminiAdviceOnlySchema = z.object({
 export const DEFAULT_GEMINI_TIMEOUT_MS = 18_000;
 
 export const PRIMARY_GEMINI_MODEL = {
-  model: 'gemini-3.5-flash-lite',
-  thinkingLevel: ThinkingLevel.MINIMAL,
+  model: 'gemini-4-hydrogen',
+  thinkingLevel: ThinkingLevel.LOW,
 } as const;
 
 export const SECONDARY_GEMINI_MODEL = {
-  model: 'gemini-4-hydrogen',
-  thinkingLevel: ThinkingLevel.LOW,
+  model: 'gemini-3.1-flash-lite',
+  thinkingLevel: ThinkingLevel.MINIMAL,
 } as const;
 
 export interface GeminiCallOptions {
@@ -522,8 +522,8 @@ async function executeResilientGeminiJsonCall<TSchema extends z.ZodTypeAny>(para
   const log = params.options.logger ?? defaultLogger;
 
   // Attempt plan:
-  // 1. Primary: gemini-3.5-flash-lite (ThinkingLevel.MINIMAL)
-  // 2. Fallback: gemini-4-hydrogen (ThinkingLevel.LOW)
+  // 1. Primary: gemini-4-hydrogen (ThinkingLevel.LOW)
+  // 2. Fallback: gemini-3.1-flash-lite (ThinkingLevel.MINIMAL)
   // 3. Controlled final retry on Secondary only if transient error & sufficient budget remains
   const modelPlan = [
     { ...PRIMARY_GEMINI_MODEL, isFallback: false },
